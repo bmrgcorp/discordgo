@@ -1711,10 +1711,7 @@ func (s *Session) ChannelMessageSendComplex(channelID string, data *MessageSend,
 		data.Flags |= MessageFlagsIsComponentsV2
 		data.Embeds = nil
 		if data.Content != "" {
-			_, err = s.ChannelMessageSend(channelID, data.Content)
-			if err != nil {
-				return nil, err
-			}
+			data.Components = append([]MessageComponent{TextDisplay{Content: data.Content}}, data.Components...)
 			data.Content = ""
 		}
 	}
@@ -1860,6 +1857,12 @@ func (s *Session) ChannelMessageEditComplex(m *MessageEdit, options ...RequestOp
 		if hasComponentsV2 {
 			m.Flags |= MessageFlagsIsComponentsV2
 			m.Embeds = &[]*MessageEmbed{}
+			if m.Content != nil {
+				if *m.Content != "" {
+					*m.Components = append([]MessageComponent{TextDisplay{Content: *m.Content}}, *m.Components...)
+				}
+				m.Content = nil
+			}
 		}
 	}
 
